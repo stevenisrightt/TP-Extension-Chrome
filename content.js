@@ -6,7 +6,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             nbRelations: getNbRelations(),
             nbSubscribers: getNbSubscribers(),
             skillsCount: getSkillsCount(),
-            experiences: getExperiences()
+            experiences: getExperiences(),
+            educations: getEducations()
         };
         chrome.runtime.sendMessage({ type: "SCRAPE_RESULT", data });
     }
@@ -105,55 +106,68 @@ function getSkillsCount() {
   return null;
 }
 
+function cleanText(text) {
+  return text ? text.trim().replace(/\s+/g, " ") : "";
+}
+
 function getExperiences() {
-    const experiences = [];
+  const experiences = [];
+  // Cible la section expérience par son id
+  const experienceSection = document.querySelector("#experience");
+  if (experienceSection) {
+    const section = experienceSection.closest("section");
+    const experienceList = section.querySelectorAll("li.artdeco-list__item");
+    experienceList.forEach(item => {
+      // Titre du poste
+      const titleElement = item.querySelector("div.display-flex.align-items-center span[aria-hidden='true']");
+      // Nom de l’entreprise
+      const companySpans = item.querySelectorAll("span.t-14.t-normal span[aria-hidden='true']");
+      const companyElement = companySpans[0];
+      // Période
+      const periodElement = item.querySelector("span.pvs-entity__caption-wrapper");
 
-    // Essaye de cibler la section "Expérience"
-    const experienceSection = document.querySelector('section[id*="experience"], div[data-section="experience"]');
-    if (!experienceSection) {
-        console.log("Section 'Expérience' introuvable.");
-        return experiences;
-    }
-
-    // Chaque expérience individuelle est dans un <li> ou <div> avec des sous-éléments
-    const experienceItems = experienceSection.querySelectorAll('li, div.artdeco-list__item');
-
-    experienceItems.forEach(item => {
-        // Titre du poste
-        const title = item.querySelector('span[aria-hidden="true"]')?.innerText?.trim() || null;
-
-        // Nom de l’entreprise
-        const company = item.querySelector('.t-14.t-normal')?.innerText?.trim()
-            || item.querySelector('.pv-entity__secondary-title')?.innerText?.trim()
-            || null;
-
-        // Période (dates)
-        const dateRange = item.querySelector('.t-14.t-normal.t-black--light')?.innerText?.trim()
-            || item.querySelector('.pv-entity__date-range span:nth-child(2)')?.innerText?.trim()
-            || null;
-
-        // Localisation
-        const location = item.querySelector('.t-14.t-normal.t-black--light span[aria-hidden="true"]')?.innerText?.trim()
-            || item.querySelector('.pv-entity__location span:nth-child(2)')?.innerText?.trim()
-            || null;
-
-        // Description
-        const description = item.querySelector('.pv-entity__extra-details, .inline-show-more-text')?.innerText?.trim() || null;
-
-        // On ignore les faux positifs vides
-        if (title || company) {
-            experiences.push({
-                title,
-                company,
-                dateRange,
-                location,
-                description
-            });
-        }
+      if (titleElement) {
+        experiences.push({
+          title: cleanText(titleElement.textContent),
+          company: companyElement ? cleanText(companyElement.textContent) : "",
+          period: periodElement ? cleanText(periodElement.textContent) : ""
+        });
+      }
     });
+  } else {
+    console.warn("Section expérience introuvable ou aucune expérience renseignée.");
+  }
+  return experiences;
+}
 
-    console.log("Expériences trouvées:", experiences);
-    return experiences;
+function getEducations() {
+  const educations = [];
+  // Cible la section formation par son id
+  const educationSection = document.querySelector("#education");
+  if (educationSection) {
+    const section = educationSection.closest("section");
+    const educationList = section.querySelectorAll("li.artdeco-list__item");
+    educationList.forEach(item => {
+      // Nom de l'école ou organisme
+      const schoolElement = item.querySelector("div.display-flex.align-items-center span[aria-hidden='true']");
+      // Diplôme ou spécialité
+      const degreeSpans = item.querySelectorAll("span.t-14.t-normal span[aria-hidden='true']");
+      const degreeElement = degreeSpans[0];
+      // Période
+      const periodElement = item.querySelector("span.pvs-entity__caption-wrapper");
+
+      if (schoolElement) {
+        educations.push({
+          school: cleanText(schoolElement.textContent),
+          degree: degreeElement ? cleanText(degreeElement.textContent) : "",
+          period: periodElement ? cleanText(periodElement.textContent) : ""
+        });
+      }
+    });
+  } else {
+    console.warn("Section formation introuvable ou aucune formation renseignée.");
+  }
+  return educations;
 }
 
 

@@ -22,9 +22,17 @@ chrome.runtime.onMessage.addListener((msg) => {
                 ${data.experiences.map(exp => `
                     <li>
                         <strong>${exp.title || "-"}</strong> chez ${exp.company || "-"}
-                        <br><em>${exp.dateRange || ""}</em>
-                        <br>${exp.location || ""}
-                        <br>${exp.description || ""}
+                        <br><em>${exp.period || ""}</em>
+                    </li>
+                `).join("")}
+            </ul>
+            <strong>Formations :</strong>
+            <ul>
+                ${data.educations.map(edu => `
+                    <li>
+                        <strong>${edu.school || "-"}</strong>
+                        ${edu.degree ? ` - ${edu.degree}` : ""}
+                        <br><em>${edu.period || ""}</em>
                     </li>
                 `).join("")}
             </ul>
