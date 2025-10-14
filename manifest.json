@@ -1,0 +1,25 @@
+{
+    "manifest_version": 3,
+    "name": "Récupérer les informations d'un profil LinkedIn",
+    "version": "1.0.0",
+    "description": "Récupère les informations d'un profil LinkedIn",
+    "action": {
+      "default_popup": "popup.html",
+      "default_title": "Récupérer les informations d'un profil LinkedIn"
+    },
+    "permissions": ["storage", "activeTab", "tabs", "https://*.supabase.co/*"],
+    "host_permissions": ["<all_urls>"],
+    "content_scripts": [
+      {
+        "matches": ["<all_urls>"],
+        "js": ["content.js"],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+    {
+      "resources": ["supabase.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
